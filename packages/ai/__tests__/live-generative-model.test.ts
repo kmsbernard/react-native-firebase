@@ -225,6 +225,8 @@ describe('LiveGenerativeModel', function () {
     await expect(model.connect()).rejects.toThrow(
       'SessionResumptionConfig.transparent is not supported in the Gemini Developer API. Please remove this property.',
     );
+    expect(mockHandler.connect).not.toHaveBeenCalled();
     expect(mockHandler.send).not.toHaveBeenCalled();
+    expect(mockHandler.close).not.toHaveBeenCalled();
   });
 });

@@ -74,16 +74,6 @@ export class LiveGenerativeModel extends AIModel {
    * @beta
    */
   async connect(): Promise<LiveSession> {
-    const url = new WebSocketUrl(this._apiSettings);
-    await this._webSocketHandler.connect(url.toString());
-
-    let fullModelPath: string;
-    if (this._apiSettings.backend.backendType === BackendType.GOOGLE_AI) {
-      fullModelPath = `projects/${this._apiSettings.project}/${this.model}`;
-    } else {
-      fullModelPath = `projects/${this._apiSettings.project}/locations/${this._apiSettings.location}/${this.model}`;
-    }
-
     // inputAudioTranscription, outputAudioTranscription, and sessionResumption are on the
     // generation config in the public API, but the backend expects them to be in the `setup`
     // message.
@@ -102,6 +92,16 @@ export class LiveGenerativeModel extends AIModel {
         AIErrorCode.UNSUPPORTED,
         'SessionResumptionConfig.transparent is not supported in the Gemini Developer API. Please remove this property.',
       );
+    }
+
+    const url = new WebSocketUrl(this._apiSettings);
+    await this._webSocketHandler.connect(url.toString());
+
+    let fullModelPath: string;
+    if (this._apiSettings.backend.backendType === BackendType.GOOGLE_AI) {
+      fullModelPath = `projects/${this._apiSettings.project}/${this.model}`;
+    } else {
+      fullModelPath = `projects/${this._apiSettings.project}/locations/${this._apiSettings.location}/${this.model}`;
     }
 
     const setupMessage: _LiveClientSetup = {
