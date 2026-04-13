@@ -84,10 +84,25 @@ export class LiveGenerativeModel extends AIModel {
       fullModelPath = `projects/${this._apiSettings.project}/locations/${this._apiSettings.location}/${this.model}`;
     }
 
-    // inputAudioTranscription and outputAudioTranscription are on the generation config in the public API,
-    // but the backend expects them to be in the `setup` message.
-    const { inputAudioTranscription, outputAudioTranscription, ...generationConfig } =
-      this.generationConfig;
+    // inputAudioTranscription, outputAudioTranscription, and sessionResumption are on the
+    // generation config in the public API, but the backend expects them to be in the `setup`
+    // message.
+    const {
+      inputAudioTranscription,
+      outputAudioTranscription,
+      sessionResumption,
+      ...generationConfig
+    } = this.generationConfig;
+
+    if (
+      this._apiSettings.backend.backendType === BackendType.GOOGLE_AI &&
+      sessionResumption?.transparent
+    ) {
+      throw new AIError(
+        AIErrorCode.UNSUPPORTED,
+        'SessionResumptionConfig.transparent is not supported in the Gemini Developer API. Please remove this property.',
+      );
+    }
 
     const setupMessage: _LiveClientSetup = {
       setup: {
@@ -96,6 +111,7 @@ export class LiveGenerativeModel extends AIModel {
         tools: this.tools,
         toolConfig: this.toolConfig,
         systemInstruction: this.systemInstruction,
+        sessionResumption,
         inputAudioTranscription,
         outputAudioTranscription,
       },

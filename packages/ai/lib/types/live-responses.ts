@@ -16,7 +16,13 @@
  */
 
 import { Content, FunctionResponse, GenerativeContentBlob, Part } from './content';
-import { AudioTranscriptionConfig, LiveGenerationConfig, Tool, ToolConfig } from './requests';
+import {
+  AudioTranscriptionConfig,
+  LiveGenerationConfig,
+  SessionResumptionConfig,
+  Tool,
+  ToolConfig,
+} from './requests';
 import { Transcription } from './responses';
 
 /**
@@ -72,6 +78,7 @@ export interface _LiveClientSetup {
     tools?: Tool[];
     toolConfig?: ToolConfig;
     systemInstruction?: string | Part | Content;
+    sessionResumption?: SessionResumptionConfig;
     inputAudioTranscription?: AudioTranscriptionConfig;
     outputAudioTranscription?: AudioTranscriptionConfig;
   };
@@ -80,10 +87,11 @@ export interface _LiveClientSetup {
 /**
  * The Live Generation Config.
  *
- * The public API ({@link LiveGenerationConfig}) has `inputAudioTranscription` and `outputAudioTranscription`,
- * but the server expects these fields to be in the top-level `setup` message. This was a conscious API decision.
+ * The public API ({@link LiveGenerationConfig}) has `inputAudioTranscription`,
+ * `outputAudioTranscription`, and `sessionResumption`, but the server expects these fields to be
+ * in the top-level `setup` message. This was a conscious API decision.
  */
 export type _LiveGenerationConfig = Omit<
   LiveGenerationConfig,
-  'inputAudioTranscription' | 'outputAudioTranscription'
+  'inputAudioTranscription' | 'outputAudioTranscription' | 'sessionResumption'
 >;

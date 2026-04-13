@@ -178,4 +178,53 @@ describe('LiveGenerativeModel', function () {
     mockHandler.simulateServerMessage({ setupComplete: true });
     await connectPromise;
   });
+
+  it('connect() should send session resumption config in top level setup', async function () {
+    const model = new LiveGenerativeModel(
+      fakeAI,
+      {
+        model: 'gemini-pro',
+        generationConfig: {
+          temperature: 0.8,
+          sessionResumption: {
+            handle: 'previous-session-handle',
+          },
+        },
+      },
+      mockHandler,
+    );
+    const connectPromise = model.connect();
+
+    await jest.runAllTimersAsync();
+
+    const sentData = JSON.parse((mockHandler.send as jest.Mock).mock.calls[0]![0] as string);
+    expect(sentData.setup.generationConfig).toEqual({ temperature: 0.8 });
+    expect(sentData.setup.sessionResumption).toEqual({
+      handle: 'previous-session-handle',
+    });
+
+    mockHandler.simulateServerMessage({ setupComplete: true });
+    await connectPromise;
+  });
+
+  it('connect() should reject transparent session resumption for GoogleAIBackend', async function () {
+    const model = new LiveGenerativeModel(
+      fakeAI,
+      {
+        model: 'gemini-pro',
+        generationConfig: {
+          sessionResumption: {
+            handle: 'previous-session-handle',
+            transparent: true,
+          },
+        },
+      },
+      mockHandler,
+    );
+
+    await expect(model.connect()).rejects.toThrow(
+      'SessionResumptionConfig.transparent is not supported in the Gemini Developer API. Please remove this property.',
+    );
+    expect(mockHandler.send).not.toHaveBeenCalled();
+  });
 });

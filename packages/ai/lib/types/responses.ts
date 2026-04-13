@@ -592,6 +592,30 @@ export interface LiveServerToolCallCancellation {
 }
 
 /**
+ * Metadata about whether a Live session can be resumed.
+ *
+ * @beta
+ */
+export interface LiveServerSessionResumptionUpdate {
+  type: 'sessionResumptionUpdate';
+  /**
+   * New handle that represents state that can be resumed.
+   * Empty if `resumable` is false.
+   */
+  newHandle?: string;
+  /**
+   * Indicates whether the session can be resumed at this point.
+   */
+  resumable?: boolean;
+  /**
+   * Index of the last client message included in the resumable state.
+   *
+   * This is only sent when transparent session resumption is enabled.
+   */
+  lastConsumedClientMessageIndex?: string;
+}
+
+/**
  * The types of responses that can be returned by {@link LiveSession.receive}.
  *
  * @beta
@@ -600,6 +624,7 @@ export const LiveResponseType = {
   SERVER_CONTENT: 'serverContent',
   TOOL_CALL: 'toolCall',
   TOOL_CALL_CANCELLATION: 'toolCallCancellation',
+  SESSION_RESUMPTION_UPDATE: 'sessionResumptionUpdate',
 };
 
 /**

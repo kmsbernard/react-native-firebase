@@ -198,6 +198,31 @@ export interface LiveGenerationConfig {
    * "How are you today?", the model may transcribe that output across three messages, broken up as "How a", "re yo", "u today?".
    */
   outputAudioTranscription?: AudioTranscriptionConfig;
+  /**
+   * Configuration for resuming a previous Live session.
+   *
+   * @beta
+   */
+  sessionResumption?: SessionResumptionConfig;
+}
+
+/**
+ * Configuration for resuming a previous Live session.
+ *
+ * @beta
+ */
+export interface SessionResumptionConfig {
+  /**
+   * Handle of the previous session to resume.
+   * If omitted, a new session is started.
+   */
+  handle?: string;
+  /**
+   * Requests transparent resumption metadata from the server.
+   *
+   * Support may vary by backend.
+   */
+  transparent?: boolean;
 }
 
 /**

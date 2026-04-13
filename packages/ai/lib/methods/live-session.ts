@@ -21,6 +21,7 @@ import {
   GenerativeContentBlob,
   LiveResponseType,
   LiveServerContent,
+  LiveServerSessionResumptionUpdate,
   LiveServerToolCall,
   LiveServerToolCallCancellation,
   Part,
@@ -223,7 +224,10 @@ export class LiveSession {
    * @beta
    */
   async *receive(): AsyncGenerator<
-    LiveServerContent | LiveServerToolCall | LiveServerToolCallCancellation
+    | LiveServerContent
+    | LiveServerToolCall
+    | LiveServerToolCallCancellation
+    | LiveServerSessionResumptionUpdate
   > {
     if (this.isClosed) {
       throw new AIError(
@@ -252,6 +256,15 @@ export class LiveSession {
               }
             ).toolCallCancellation,
           } as LiveServerToolCallCancellation;
+        } else if (LiveResponseType.SESSION_RESUMPTION_UPDATE in message) {
+          yield {
+            type: 'sessionResumptionUpdate',
+            ...(
+              message as {
+                sessionResumptionUpdate: Omit<LiveServerSessionResumptionUpdate, 'type'>;
+              }
+            ).sessionResumptionUpdate,
+          } as LiveServerSessionResumptionUpdate;
         } else {
           logger.warn(
             `Received an unknown message type from the server: ${JSON.stringify(message)}`,

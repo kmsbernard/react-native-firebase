@@ -20,6 +20,7 @@ import {
   FunctionResponse,
   LiveResponseType,
   LiveServerContent,
+  LiveServerSessionResumptionUpdate,
   LiveServerToolCall,
   LiveServerToolCallCancellation,
 } from '../lib/types';
@@ -252,6 +253,39 @@ describe('LiveSession', function () {
         type: LiveResponseType.TOOL_CALL_CANCELLATION,
         functionIds: ['123'],
       } as LiveServerToolCallCancellation);
+    });
+
+    it('should yield session resumption update messages', async function () {
+      const loggerSpy = jest.spyOn(logger, 'warn');
+      const receivePromise = (async () => {
+        const responses = [];
+        for await (const response of session.receive()) {
+          responses.push(response);
+        }
+        return responses;
+      })();
+
+      mockHandler.simulateServerMessage({
+        sessionResumptionUpdate: {
+          newHandle: 'session-handle-123',
+          resumable: true,
+          lastConsumedClientMessageIndex: '42',
+        },
+      });
+      await new Promise<void>(r => setTimeout(() => r(), 10));
+      mockHandler.endStream();
+
+      const responses = await receivePromise;
+      expect(responses).toHaveLength(1);
+      expect(responses[0]).toEqual({
+        type: LiveResponseType.SESSION_RESUMPTION_UPDATE,
+        newHandle: 'session-handle-123',
+        resumable: true,
+        lastConsumedClientMessageIndex: '42',
+      } as LiveServerSessionResumptionUpdate);
+      expect(loggerSpy).not.toHaveBeenCalled();
+
+      loggerSpy.mockRestore();
     });
 
     it('should log a warning and skip messages that are not objects', async function () {
